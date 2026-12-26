@@ -5,11 +5,17 @@ import { porHoras } from './estado.js';
 import { $ } from './util.js';
 
 let ocupado = []; // rectángulos [x0, y0, x1, y1] que ya tienen algo
+let escrito = []; // los de ocupado que son texto
 
 export const vaciaRotulos = () => {
   ocupado = [];
+  escrito = [];
 };
 export const reserva = (caja) => ocupado.push(caja);
+const reservaTexto = (caja) => {
+  reserva(caja);
+  escrito.push(caja);
+};
 export const reservaPunto = ([x, y], radio) =>
   reserva([x - radio, y - radio, x + radio, y + radio]);
 
@@ -20,9 +26,47 @@ export const libre = (caja, cajas = ocupado) =>
   caja[3] < lienzo.alto - 2 &&
   !cajas.some((c) => caja[0] < c[2] && caja[2] > c[0] && caja[1] < c[3] && caja[3] > c[1]);
 
+// Lo que ocupa un texto a lo ancho, con la misma letra que #mapa text en app.css.
+const pincel = document.createElement('canvas').getContext('2d');
+const mide = (texto, peso) => {
+  pincel.font = `${peso} 13px Archivo, Arial, sans-serif`;
+  return pincel.measureText(texto).width;
+};
+
+// Superficie que una caja pisa de otras.
+const pisa = (caja, cajas) =>
+  cajas.reduce((total, c) => {
+    const ancho = Math.min(caja[2], c[2]) - Math.max(caja[0], c[0]);
+    const alto = Math.min(caja[3], c[3]) - Math.max(caja[1], c[1]);
+    return ancho > 0 && alto > 0 ? total + ancho * alto : total;
+  }, 0);
+
+// Sin hueco libre, el sitio cercano que menos estorba. Tapar un punto es mejor que tapar un texto.
+function menosMalo([x, y], r, ancho, alto) {
+  let mejor = null;
+  let minimo = Infinity;
+  for (let dy = -48; dy <= 48; dy += 4) {
+    for (const [a, ancla] of [
+      [x + r + 5, 'start'],
+      [x - r - 5 - ancho, 'end'],
+      [x - ancho / 2, 'middle'],
+    ]) {
+      const b = y - alto / 2 + dy;
+      const caja = [a, b, a + ancho, b + alto];
+      if (!libre(caja, [])) continue;
+      const coste = pisa(caja, escrito) * 10 + pisa(caja, ocupado) + Math.abs(dy);
+      if (coste < minimo) {
+        minimo = coste;
+        mejor = [a, b, ancla];
+      }
+    }
+  }
+  return mejor;
+}
+
 // Nombre junto a un punto, con una segunda línea si cabe. Los obligatorios salen siempre.
 export function rotulo([x, y], radio, nombre, detalle, obligatorio) {
-  const ancho = Math.max(nombre.length * 7.3, detalle ? detalle.length * 6.9 : 0);
+  const ancho = Math.max(mide(nombre, 600), detalle ? mide(detalle, 450) : 0);
   const alto = detalle ? 30 : 16;
   const r = radio;
   const sitios = [
@@ -41,10 +85,10 @@ export function rotulo([x, y], radio, nombre, detalle, obligatorio) {
   if (!sitio) {
     if (detalle) return rotulo([x, y], radio, nombre, '', obligatorio);
     if (!obligatorio) return '';
-    sitio = sitios[0];
+    sitio = menosMalo([x, y], r, ancho, alto) || sitios[0];
   }
   const [a, b, ancla] = sitio;
-  reserva([a - 3, b - 2, a + ancho + 3, b + alto + 2]);
+  reservaTexto([a - 3, b - 2, a + ancho + 3, b + alto + 2]);
   const tx = ancla === 'start' ? a : ancla === 'end' ? a + ancho : a + ancho / 2;
   return (
     `<text x="${tx}" y="${b + 12}" text-anchor="${ancla}">${nombre}</text>` +
@@ -58,7 +102,7 @@ export function rotulo([x, y], radio, nombre, detalle, obligatorio) {
 export function letra([x, y], cual, valor) {
   const caja = [x - 17, y - 19, x + 17, y + 20];
   if (!libre(caja)) return '';
-  reserva(caja);
+  reservaTexto(caja);
   return (
     `<text class="letra" x="${x}" y="${y + 3}">${cual}</text>` +
     `<text class="detalle" x="${x}" y="${y + 18}" text-anchor="middle">${valor}</text>`
