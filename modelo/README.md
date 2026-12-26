@@ -48,6 +48,8 @@ python calcula.py meses exporta cifras
 
 Los dos problemas se resuelven con [HiGHS](https://highs.dev).
 
+Si se repite el cálculo, la red y su coste salen iguales, pero algunos flujos de las vistas por horas pueden cambiar entre rutas que cuestan lo mismo. En las pruebas cambió alrededor de un 2 % de ellos.
+
 ## Entradas que van en el repositorio
 
 * `entradas/ciudades.csv`: horas de sol de cada mes en 171 ciudades, de la [lista de Wikipedia](https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration), que se comparte con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La posición es la de [GeoNames](https://www.geonames.org), con licencia CC BY 4.0.
