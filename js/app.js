@@ -335,6 +335,8 @@ function descargaTabla() {
 // El navegador avisa cuando la aplicación se puede instalar.
 let instalador = null;
 addEventListener('beforeinstallprompt', (e) => {
+  // En pantallas pequeñas no hay sitio para el botón y se deja el aviso del navegador.
+  if (matchMedia('(max-width: 560px)').matches) return;
   e.preventDefault();
   instalador = e;
   $('instala').hidden = false;

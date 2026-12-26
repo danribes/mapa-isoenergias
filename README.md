@@ -39,8 +39,11 @@ Y después, abrir <http://localhost:8000>.
 | `js/vendor/` | Tres piezas de [D3](https://d3js.org): `d3-geo`, `d3-contour` y `d3-array` |
 | `datos/` | Los resultados del modelo que dibuja el mapa, en JSON |
 | `sw.js` | La copia que permite abrirla sin conexión |
+| `modelo/` | El cálculo en Python que produce los datos, con su [explicación](modelo/README.md) |
 
 ### Los datos
+
+Salen de `modelo/` y se pueden rehacer con `python calcula.py`.
 
 * `base.json`: supuestos, desiertos, regiones, zonas de viento, distancias y resultados generales.
 * `campo.json`: energía solar de cada mes en una rejilla de 2 grados.
@@ -58,7 +61,7 @@ Y después, abrir <http://localhost:8000>.
 | Cielo despejado | [pvlib](https://github.com/pvlib/pvlib-python) |
 | Nubes en el mar | [ISCCP, en assessed-cloud-fbks](https://github.com/mzelinka/assessed-cloud-fbks) |
 | Consumo eléctrico por país | [Our World in Data y Ember](https://github.com/owid/energy-data) |
-| Consumo y viento hora a hora de 2015 | [OSeMOSYS Global](https://github.com/OSeMOSYS/osemosys_global) |
+| Consumo, sol y viento hora a hora de 2015 | [OSeMOSYS Global](https://github.com/OSeMOSYS/osemosys_global), a partir de [PLEXOS-World](https://cora.ucc.ie/handle/10468/10840) |
 | Continentes | [Natural Earth](https://www.naturalearthdata.com), en [world-atlas](https://github.com/topojson/world-atlas) |
 | Letra | [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia SIL OFL 1.1 |
 

@@ -1318,31 +1318,10 @@ fieldset p + p,
   }
 }
 
-/* En el móvil las secciones pasan abajo, al alcance del pulgar. */
-@media (max-width: 700px) {
+/* En tabletas y móviles las secciones pasan abajo, al alcance del pulgar. */
+@media (max-width: 940px) {
   body {
     padding-bottom: calc(56px + env(safe-area-inset-bottom));
-  }
-
-  .cabecera {
-    gap: 10px;
-  }
-
-  .marca {
-    gap: 9px;
-  }
-
-  .marca svg {
-    width: 34px;
-  }
-
-  .marca h1 {
-    font-size: 17px;
-    font-stretch: 100%;
-  }
-
-  .acciones button {
-    padding-inline: 13px;
   }
 
   .acciones {
@@ -1370,12 +1349,49 @@ fieldset p + p,
     font-size: 15px;
   }
 
+  #aviso {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    width: max-content;
+  }
+}
+
+@media (max-width: 780px) {
   .largo {
     display: none;
   }
 
   .corto {
     display: inline;
+  }
+}
+
+/* Aquí el botón no cabe: el navegador ya ofrece instalarla por su cuenta. */
+@media (max-width: 560px) {
+  #instala {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .cabecera {
+    gap: 10px;
+  }
+
+  .marca {
+    gap: 9px;
+  }
+
+  .marca svg {
+    width: 34px;
+  }
+
+  .marca h1 {
+    font-size: 17px;
+    font-stretch: 100%;
+  }
+
+  .acciones button {
+    padding-inline: 13px;
   }
 
   #tiempo {
@@ -1468,11 +1484,6 @@ fieldset p + p,
   .marca-regla.centro {
     transform: translateX(-50%);
     text-align: center;
-  }
-
-  #aviso {
-    bottom: calc(72px + env(safe-area-inset-bottom));
-    width: max-content;
   }
 }
 
