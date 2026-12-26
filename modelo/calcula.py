@@ -1,6 +1,6 @@
 """Hace el cálculo entero, o solo los pasos que se pidan.
 
-python calcula.py                  todo, unos 45 minutos con dos núcleos
+python calcula.py                  todo, unos 35 minutos con dos núcleos
 python calcula.py meses exporta    solo esos pasos, con lo que ya haya en intermedio/
 """
 

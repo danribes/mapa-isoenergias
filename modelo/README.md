@@ -14,7 +14,7 @@ pip install -r requirements.txt
 python calcula.py
 ```
 
-Tarda alrededor de tres cuartos de hora con dos núcleos. Casi todo se va en la vista por horas y en la semana real. Al terminar, los archivos de `datos/` quedan al día y basta con recargar la aplicación.
+Tarda algo más de media hora con dos núcleos. Casi todo se va en la vista por horas y en la semana real. Al terminar, los archivos de `datos/` quedan al día y basta con recargar la aplicación.
 
 También se puede repetir solo una parte. Por ejemplo, tras cambiar los desiertos o las pérdidas en `comun.py`:
 
@@ -32,8 +32,8 @@ python calcula.py meses exporta cifras
 | `viento.py` | Viento de 2015 en ocho zonas y elección de las semanas reales | segundos |
 | `cables.py` | Trazado más barato entre cada dos puntos, con el mar al doble | segundos |
 | `meses.py` | Reparto por meses: 3.577 casos | 2 min |
-| `horas.py` | Red del día medio de cada mes, según las horas de batería | 10 min |
-| `semanas.py` | Red con el tiempo real de una semana de cada mes de 2015 | 25 min |
+| `horas.py` | Red del día medio de cada mes, según las horas de batería | 8 min |
+| `semanas.py` | Red con el tiempo real de una semana de cada mes de 2015 | 24 min |
 | `exporta.py` | Escribe `base.json` y `campo.json` | segundos |
 | `cifras.py` | Vuelve a calcular las cifras que citan los textos de la aplicación | segundos |
 
@@ -48,7 +48,7 @@ python calcula.py meses exporta cifras
 
 Los dos problemas se resuelven con [HiGHS](https://highs.dev).
 
-Si se repite el cálculo, la red y su coste salen iguales, pero algunos flujos de las vistas por horas pueden cambiar entre rutas que cuestan lo mismo. En las pruebas cambió alrededor de un 2 % de ellos.
+Si se repite el cálculo, la red y su coste salen iguales, pero algunos flujos de las vistas por horas pueden cambiar entre rutas que cuestan lo mismo. Al repetirlo desde cero cambió entre un 1 y un 3 % de ellos, y las cifras de los textos salieron idénticas.
 
 ## Entradas que van en el repositorio
 
