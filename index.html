@@ -71,8 +71,11 @@
 
   <div class="escena">
     <div class="lamina">
-      <div id="marco" tabindex="0" role="region" aria-label="Mapa">
-        <svg id="mapa" role="img" aria-label="Mapa mundial de energía solar"><text x="24" y="60">Cargando el mapa…</text></svg>
+      <div class="ventana">
+        <button type="button" id="quitaZoom" hidden>Quitar zoom</button>
+        <div id="marco" tabindex="0" role="region" aria-label="Mapa">
+          <svg id="mapa" role="img" aria-label="Mapa mundial de energía solar"><text x="24" y="60">Cargando el mapa…</text></svg>
+        </div>
       </div>
       <div class="leyenda">
         <div class="escala"><span id="leyendaTitulo"></span><ol id="leyendaEscala"></ol></div>

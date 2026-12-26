@@ -457,8 +457,31 @@ legend {
   padding-right: var(--lado);
 }
 
+.ventana {
+  position: relative;
+}
+
 #marco {
   overflow: auto;
+}
+
+/* Solo sale con el mapa ampliado. A la derecha deja sitio a la barra de desplazamiento. */
+#quitaZoom {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 24px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 6px;
+  background: var(--casco);
+  font-weight: 650;
+}
+
+#quitaZoom:hover {
+  background: var(--tinta);
+  color: var(--casco);
 }
 
 #mapa {

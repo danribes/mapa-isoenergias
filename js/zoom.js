@@ -11,6 +11,7 @@ const ANCHO_MAXIMO = 3600; // píxeles: más grande tarda demasiado en dibujarse
 
 const svg = $('mapa');
 const marco = $('marco');
+const boton = $('quitaZoom');
 
 let zoom = 1;
 let dibujado = 1; // el zoom con el que se hizo el último dibujo
@@ -22,6 +23,7 @@ export const ampliando = () => gesto !== null;
 export function ajustaMarco() {
   dibujado = zoom;
   marco.style.height = zoom > 1 ? `${Math.round(lienzo.alto / zoom)}px` : '';
+  boton.hidden = zoom === 1;
 }
 
 // Amplía dejando quieto en pantalla lo que había en el punto `antes`, que pasa a `ahora`.
@@ -49,6 +51,15 @@ export function escuchaZoom({ empieza, redibuja }) {
     if (zoom === dibujado) ajustaMarco();
     else redibuja();
   };
+
+  boton.addEventListener('click', () => {
+    empieza();
+    const { left, top, width, height } = marco.getBoundingClientRect();
+    const centro = [left + width / 2, top + height / 2];
+    amplia(1 / zoom, centro, centro);
+    acaba();
+    marco.focus({ preventScroll: true }); // el botón se esconde y no puede quedarse el foco
+  });
 
   marco.addEventListener(
     'touchstart',
