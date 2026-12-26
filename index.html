@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa de isoenergías</title>
+<meta name="description" content="Mapa mundial interactivo de la energía solar y del viento: dónde sobra cada mes, qué regiones se quedan cortas y qué cables y baterías harían falta para unirlas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc82e">
+<link rel="canonical" href="https://danribes.github.io/mapa-isoenergias/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Mapa de isoenergías">
+<meta property="og:description" content="Dónde sobra sol y viento cada mes, y hasta dónde habría que llevarlo.">
+<meta property="og:url" content="https://danribes.github.io/mapa-isoenergias/">
+<meta property="og:image" content="https://danribes.github.io/mapa-isoenergias/iconos/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mapa mundial con líneas de igual energía solar y flechas de los desiertos y zonas de viento a las regiones que se quedan cortas">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script defer src="js/vendor/d3-array.min.js"></script>
+<script defer src="js/vendor/d3-geo.min.js"></script>
+<script defer src="js/vendor/d3-contour.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="marca">
+    <svg viewBox="0 0 512 512" width="38" height="38" aria-hidden="true"><use href="#isotipo"/></svg>
+    <div>
+      <h1>Mapa de isoenergías</h1>
+      <p>Dónde sobra sol y viento cada mes, y hasta dónde habría que llevarlo</p>
+    </div>
+  </div>
+  <nav id="secciones" aria-label="Secciones">
+    <a href="#mapa">Mapa</a>
+    <a href="#conclusiones">Conclusiones</a>
+    <a href="#suelo">El suelo</a>
+    <a href="#metodo">Método</a>
+  </nav>
+  <div class="acciones">
+    <button type="button" id="instala" hidden>Instalar</button>
+    <button type="button" id="comparte">Compartir</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ==================== Mapa ==================== -->
+<section id="seccion-mapa" class="seccion">
+  <div id="tiempo" data-vista="mes">
+    <div id="vistas" role="group" aria-label="Vista">
+      <button type="button" data-vista="mes">Por meses</button>
+      <button type="button" data-vista="hora">Por horas<span class="largo">, según las baterías</span></button>
+      <button type="button" data-vista="semana"><span class="largo">Una semana real, con viento</span><span class="corto">Semana real</span></button>
+    </div>
+    <label id="vientoBloque" class="casilla"><input type="checkbox" id="viento" checked> Con viento</label>
+    <button type="button" id="reproduce"></button>
+    <div id="meses" role="group" aria-label="Mes"></div>
+    <div id="horas" hidden>
+      <label for="hora" id="horaNombre">Hora</label>
+      <input type="range" id="hora" min="0" max="23" step="1" value="1">
+      <output id="horaTexto" for="hora"></output>
+    </div>
+  </div>
+
+  <div class="escena">
+    <div class="lamina">
+      <div id="marco" tabindex="0" role="region" aria-label="Mapa">
+        <svg id="mapa" role="img" aria-label="Mapa mundial de energía solar"><text x="24" y="60">Cargando el mapa…</text></svg>
+      </div>
+      <div class="leyenda">
+        <div class="escala"><span id="leyendaTitulo"></span><ol id="leyendaEscala"></ol></div>
+        <p id="leyendaNotas"></p>
+        <p>Cada línea une los lugares donde un kilovatio de placas da la misma energía, como las isobaras unen la misma presión. Las flechas llevan la energía desde los desiertos y las zonas de viento hasta las regiones que se quedan cortas.</p>
+      </div>
+    </div>
+    <aside class="resumen" aria-label="Resumen de lo que se ve">
+      <h2 id="titulo">Cargando los datos…</h2>
+      <div id="cifras"></div>
+      <h3>Rutas que más llevan</h3>
+      <ol id="rutas"></ol>
+    </aside>
+  </div>
+
+  <div class="mandos">
+    <div id="origenBloque" hidden>
+      <h3><label for="region">De dónde viene la luz a cada hora en</label> <select id="region"></select></h3>
+      <div id="origen"></div>
+      <p id="origenTexto" aria-live="polite"></p>
+      <ul id="origenClave"></ul>
+    </div>
+
+    <div id="controlesMes">
+      <fieldset>
+        <legend>Qué desiertos participan</legend>
+        <div id="desiertos"></div>
+        <div id="grupos" class="botones">
+          <button type="button" data-desiertos="255">Todos</button>
+          <button type="button" data-desiertos="239">Sin Australia</button>
+          <button type="button" data-desiertos="79">Solo el norte</button>
+          <button type="button" data-desiertos="176">Solo el sur</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><label for="parte">Cuánto se cubre de placas</label></legend>
+        <input type="range" id="parte" min="0" max="6" step="1" value="3">
+        <p id="parteTexto" aria-live="polite"></p>
+        <p id="vientoTexto" class="nota"></p>
+      </fieldset>
+    </div>
+
+    <div id="controlesHora" hidden>
+      <fieldset>
+        <legend><label for="bateria">Cuántas horas de batería hay</label></legend>
+        <input type="range" id="bateria" min="0" max="6" step="1" value="0">
+        <p id="bateriaTexto" aria-live="polite"></p>
+        <p class="nota">Es un día medio y sin viento, porque la media esconde las calmas. El viento está en la semana real.</p>
+      </fieldset>
+      <div>
+        <h3>Parte de cada desierto que haría falta cubrir</h3>
+        <ul id="cubierto" class="medidas"></ul>
+        <p class="nota">En esta vista el cálculo elige también cuántas placas pone en cada desierto, con un tope del 20&nbsp;%.</p>
+      </div>
+    </div>
+
+    <div id="controlesSemana" hidden>
+      <div>
+        <h3>Lo que cambia el viento</h3>
+        <table id="compara"></table>
+        <p class="nota">Tiempo real de una semana de cada mes de 2015, en tramos de tres horas. Las manchas de sol del mapa son las medias del mes.</p>
+      </div>
+      <div>
+        <h3>Molinos que instala en cada zona</h3>
+        <ul id="molinos" class="medidas"></ul>
+        <p class="nota">Tope de 300&nbsp;GW por zona.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cuadro">
+    <div class="cuadro-cabeza">
+      <div><h2 id="tablaTitulo"></h2><p id="tablaTexto"></p></div>
+      <div class="botones"><button type="button" id="copia">Copiar la tabla</button><button type="button" id="descarga">Descargar CSV</button></div>
+    </div>
+    <div class="desplaza" tabindex="0" role="region" aria-labelledby="tablaTitulo"><table id="tabla"></table></div>
+  </div>
+</section>
+
+<!-- ==================== Conclusiones ==================== -->
+<section id="seccion-conclusiones" class="seccion" hidden>
+  <div class="banda amarilla">
+    <h2 class="tesis">Bastaría el 1&nbsp;% de cada desierto para cubrir los meses en que falta sol</h2>
+    <p class="entrada">Solo con sol, con los ocho desiertos y con baterías para pasar la noche. Cada tarjeta se puede abrir en el mapa.</p>
+    <div class="tarjetas">
+      <article><b class="dato">343 GW</b><h3>De noviembre a febrero tira el Sáhara</h3><p>Es lo que manda a Europa en enero. En diciembre las placas dan allí 4,4&nbsp;kWh al día y en Europa 1,1. En abril casi no hay que enviar nada: el mundo necesita 267&nbsp;GW, frente a 1.190 en diciembre.</p><a data-ver href="?mes=1&amp;viento=no&amp;ruta=SAH-EUR">Ver enero solo con sol</a></article>
+      <article><b class="dato">133 GW</b><h3>En julio el hueco es el monzón</h3><p>Las nubes dejan a la India y sus vecinos sin una parte del sol justo en verano. Lo tapan Arabia, con 115&nbsp;GW, y el Thar. A la vez Oriente Medio tiene su propio pico, el del aire acondicionado.</p><a data-ver href="?mes=7&amp;viento=no&amp;ruta=ARA-SAS">Ver julio solo con sol</a></article>
+      <article><b class="dato">477 TWh</b><h3>Australia es la reserva de Asia</h3><p>Es el desierto del sur que más aporta al año: 173 a Japón, Corea y Taiwán, 157 al Sudeste Asiático, 93 a China y 55 a su propia región. A Europa no llega: serían 15.800&nbsp;km de cable y un 39&nbsp;% perdido por el camino.</p><a data-ver href="?mes=7&amp;viento=no&amp;ruta=AUS-JKT">Ver sus envíos en julio</a></article>
+      <article><b class="dato">11 %</b><h3>Cruzar el ecuador ayuda, pero poco</h3><p>Es la parte de diciembre que viene de los desiertos del sur. Los del norte aguantan bien el invierno: con las placas inclinadas, el Sáhara solo baja un 18&nbsp;% desde su mejor mes. Europa baja un 74&nbsp;%.</p><a data-ver href="?viento=no">Ver diciembre solo con sol</a></article>
+    </div>
+  </div>
+
+  <div class="banda aire">
+    <h2>Con viento, el invierno pesa mucho menos</h2>
+    <p>Molinos en ocho zonas, 300&nbsp;GW en cada una. Es lo que los países del mar del Norte <a href="https://www.cleanenergywire.org/news/north-sea-states-aim-worlds-largest-energy-hub-major-offshore-wind-investment-plan">quieren tener allí en 2050</a>.</p>
+    <div class="tarjetas">
+      <article><b class="dato">38 %</b><h3>El mar del Norte tapa más de un tercio del hueco de Europa</h3><p>En enero pone 129 de los 343&nbsp;GW que faltan. En todo el año, el Sáhara manda a Europa casi la mitad menos: 681&nbsp;TWh en vez de 1.256.</p><a data-ver href="?mes=1&amp;ruta=NSE-EUR">Ver enero con viento</a></article>
+      <article><b class="dato">0,36 %</b><h3>Bastaría mucho menos desierto</h3><p>Es la parte de cada desierto que tapa todos los huecos del año si también hay molinos. Solo con sol hacía falta el 0,94&nbsp;%. Con el 1&nbsp;%, el cable baja un tercio.</p><a data-ver href="?pct=0.5">Ver el mapa con el 0,5&nbsp;%</a></article>
+      <article><b class="dato">59 %</b><h3>El monzón tapa el sol, pero trae viento</h3><p>Es lo que rinden en julio los molinos del Cuerno de África, su mejor mes. Entre esa zona y la estepa kazaja ponen 79 de los 133&nbsp;GW que le faltan a la India y sus vecinos.</p><a data-ver href="?mes=7&amp;ruta=CUE-SAS">Ver julio con viento</a></article>
+      <article><b class="dato">17 %</b><h3>Cuando amaina en un sitio, sopla en otro</h3><p>Es lo mínimo que rindieron las ocho zonas juntas en un día de 2015, con una media del 33&nbsp;%. El mar del Norte solo llegó a bajar al 10&nbsp;%.</p><a data-ver href="?vista=semana&amp;mes=1">Ver una semana real de enero</a></article>
+    </div>
+    <h3>Y con el tiempo real de 2015</h3>
+    <p>En la vista de la semana real, la red más barata instala 1.511&nbsp;GW de molinos. Europa saca del viento el 30&nbsp;% de su electricidad del año, y el 45&nbsp;% en la semana de enero. El cable que le llega del Sáhara baja de 375 a 111&nbsp;GW. En el mundo entero hacen falta un 30&nbsp;% menos de placas en los desiertos y dos horas menos de batería, pero la inversión solo baja un 5&nbsp;%.</p>
+  </div>
+
+  <div class="banda">
+    <h2>Sin baterías haría falta 26 veces más cable</h2>
+    <p>Cada barra es la red más barata que sirve las 24 horas de los doce meses con esas horas de batería. Toca una para verla en el mapa hora a hora.</p>
+    <div class="barras-cabeza"><span>Baterías</span><span>Cable, en millones de GW por km</span><span>Inversión</span></div>
+    <ol id="barras"></ol>
+    <div class="tarjetas">
+      <article><b class="dato">15 horas</b><h3>Para la noche gana la batería</h3><p>Es la reserva que lleva la mezcla más barata. La inversión baja de 89 a 13 billones de euros. Y casi no cambia si el cable costara cinco veces menos, como la gran línea china de Changji a Guquan: 14 horas y media.</p><a data-ver href="?vista=horas&amp;bateria=opt">Ver diciembre con 15 horas</a></article>
+      <article><b class="dato">65 %</b><h3>Para las estaciones gana el cable</h3><p>Con la noche resuelta, casi dos tercios del cable que queda va de norte a sur. Sin baterías es al revés: el 71&nbsp;% va de este a oeste, persiguiendo al sol.</p><a data-ver href="?vista=horas&amp;hora=12&amp;bateria=opt">Ver el mediodía de diciembre</a></article>
+      <article><b class="dato">1:00</b><h3>La hora en que Europa viviría de Australia</h3><p>En diciembre y sin baterías, el 95&nbsp;% de lo que gasta Europa a esa hora llegaría de allí, por relevos a través de Asia. De 17:00 a 23:00 vendría de América y de madrugada, de Asia. En el año completo, Australia pone solo un 3&nbsp;%.</p><a data-ver href="?vista=horas">Ver la 1:00 de diciembre</a></article>
+      <article><b class="dato">20 %</b><h3>Sin baterías, los desiertos no bastan al 1&nbsp;%</h3><p>Habría que llenar el 20&nbsp;% de Sonora y Chihuahua y el 11&nbsp;% de los desiertos australianos, casi lo único con sol cuando el resto duerme. Sin Australia, un 1&nbsp;% del consumo se quedaría a oscuras.</p><a data-ver href="?vista=horas&amp;hora=23">Ver las 23:00 de diciembre</a></article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== El suelo ==================== -->
+<section id="seccion-suelo" class="seccion" hidden>
+  <div class="banda tierra">
+    <h2 class="tesis">Lo que las placas le hacen al desierto</h2>
+    <p class="entrada">A escala de una planta, el efecto medido es bueno para el suelo. La sombra frena la evaporación y el agua que recogen los paneles, de lluvia o de rocío, cae concentrada en el borde.</p>
+    <div class="dos">
+      <svg id="dibujo" viewBox="0 0 620 400" role="img" aria-label="Corte de una placa solar en el desierto: la sombra mantiene húmedo el suelo y las plantas crecen junto al borde donde gotea el agua">
+        <rect x="0" y="262" width="620" height="138" fill="var(--c3)"/><path d="M0 262h620v22q-90 12-190 4t-220 6-210-8z" fill="var(--c4)"/>
+        <path d="M118 262h330q22 0 14 30-18 58-176 62-150-2-180-54-10-38 12-38z" fill="var(--humedo)"/>
+        <circle cx="535" cy="70" r="40" fill="var(--astro)"/><g stroke="var(--astro)" stroke-width="6" stroke-linecap="round"><path d="M482 101l-21 12M500 128l-22 32M535 134v36"/></g>
+        <path d="M150 262L196 206 432 112 448 262z" fill="var(--tinta)" opacity=".13"/>
+        <path d="M312 262V160" stroke="var(--tinta2)" stroke-width="13"/><path d="M182 212L440 108l8 17L190 229z" fill="var(--placa)"/><path d="M182 212L440 108l3 7L185 219z" fill="var(--placa-luz)"/>
+        <g stroke="var(--placa-linea)" stroke-width="2"><path d="M236 194l6 14M290 172l6 14M344 150l6 14M396 129l6 14"/></g>
+        <g fill="var(--gota)"><path d="M180 232q8 12 0 17-8-5 0-17zM174 252q6 9 0 13-6-4 0-13zM206 203q7 10 0 15-7-5 0-15z"/></g>
+        <g fill="none" stroke="var(--planta)" stroke-width="6" stroke-linecap="round"><path d="M160 262q-4-22-20-30M160 262q0-26 6-38M160 262q8-18 22-22M214 262q-4-16-14-22M214 262q2-18 6-26M214 262q8-12 18-14M262 262q-3-12-10-16M262 262q2-14 5-19M262 262q6-9 13-11M382 262q-3-11-9-14M382 262q2-12 4-17M382 262q6-8 11-10"/></g>
+        <text x="18" y="84">El agua escurre y gotea<tspan x="18" dy="1.3em">por el borde bajo</tspan></text><path d="M98 122L166 216" stroke="var(--tinta)" stroke-width="1.5"/>
+        <text x="462" y="212">Sombra: se<tspan x="462" dy="1.3em">evapora menos</tspan></text>
+        <text x="290" y="298" class="claro">Suelo que guarda<tspan x="290" dy="1.3em">la humedad</tspan></text><text x="474" y="376">Arena seca</text>
+      </svg>
+      <ul class="hallazgos">
+        <li><b>+14,7&nbsp;%</b><div>de humedad en el suelo bajo placas fijas, con un año de medidas en el desierto de Qinghai. <a href="https://link.springer.com/article/10.1007/s11356-020-11742-8">Yue y otros, 2021</a></div></li>
+        <li><b>×3</b><div>de cosecha de chiltepín, y el doble de tomate, bajo placas en la zona árida de Arizona. <a href="https://news.arizona.edu/news/agrivoltaics-proves-mutually-beneficial-across-food-water-energy-nexus">Barron-Gafford y otros, 2019</a></div></li>
+        <li><b>+20&nbsp;%</b><div>o más de hierba que en campo abierto en Colorado, con la mayor ventaja en los años secos. <a href="https://www.eurekalert.org/news-releases/1086001">Sturchio, Knapp y otros, 2025</a></div></li>
+        <li><b>2,5 litros</b><div>por placa y día es lo máximo que condensó un ensayo en zona desértica, y enfriándola a propósito. La condensación natural existe, pero los estudios dan el mérito sobre todo a la sombra. <a href="https://www.epj-pv.org/articles/epjpv/abs/2024/01/pv230041/pv230041.html">John y otros, 2024</a>, <a href="https://mdpi.com/2073-4433/15/8/936">Zhang y otros, 2024</a></div></li>
+      </ul>
+    </div>
+    <h3>Con moderación: a escala gigante cambia el clima</h3>
+    <p>Los modelos avisan de que cubrir una quinta parte del Sáhara traería más lluvia y vegetación allí, pero también más calor y sequía en el Amazonas. Este mapa se queda muy por debajo.</p>
+    <div id="regla">
+      <div class="eje"></div><div id="esteMapa"></div>
+      <div class="marca-regla" style="left:0;top:0" id="esteMapaTexto"></div>
+      <i style="left:40%"></i><div class="marca-regla centro" style="left:40%;top:68px"><b>20 %</b>1,5 °C más en el desierto y 0,16 °C más en el planeta</div>
+      <i style="right:0"></i><div class="marca-regla" style="right:0;top:68px;text-align:right"><b>50 %</b>2,5 °C y 0,39 °C más</div>
+    </div>
+    <p class="nota">Parte del Sáhara cubierta. Simulaciones de <a href="https://www.ted.com/ideas/solar-farm-sahara-desert-climate-impact-effects/">Lu y Smith, 2021</a>. No es regla fija en todas partes: en un prado húmedo del Tíbet el suelo superficial bajo las placas quedó un 16&nbsp;% más seco en verano (<a href="https://egusphere.copernicus.org/preprints/2025/egusphere-2025-1317/egusphere-2025-1317-manuscript-version5.pdf">Wang y otros</a>).</p>
+  </div>
+</section>
+
+<!-- ==================== Método ==================== -->
+<section id="seccion-metodo" class="seccion" hidden>
+  <div class="banda texto">
+    <h2 class="tesis">Cómo está hecho</h2>
+    <p class="entrada">El cálculo busca, para los doce meses a la vez, la red con menos gigavatios por kilómetro de cable que tape todos los huecos. Es un modelo para comparar, no un proyecto.</p>
+    <div class="columnas"><div>
+    <h3>Supuestos</h3>
+    <ul>
+      <li>Cada región pone en casa las placas justas para cubrirse sola en su mejor mes, 19&nbsp;TW en total. Eso da el 81&nbsp;% del consumo del año. El otro 19&nbsp;%, unos 6.100&nbsp;TWh, es lo que viaja.</li>
+      <li>En la vista por meses la noche la cubren baterías, así que el mapa mueve energía entre estaciones. No cuenta la hidráulica ni la nuclear, que reducirían los huecos. El viento se puede poner y quitar.</li>
+      <li>En la vista por horas el cálculo reparte a la vez placas en los desiertos, cables y las baterías disponibles para que no falte luz en ninguna de las 24 horas de un día medio de cada mes. Las líneas forman una red que se comparte y cada desierto lleva las placas que convengan, así que su mínimo de cable sale menor que en la vista por meses.</li>
+      <li>La vista por horas usa días medios y solo sol. La semana real usa el sol, el viento y el consumo de una semana de cada mes de 2015, y elige también cuántos molinos instala.</li>
+      <li>Cada zona de viento es la media de los países o regiones que la forman. Patagonia usa el dato de toda Argentina, que seguramente se queda corto.</li>
+      <li>50&nbsp;MW de placas por km², algo menos apretadas que en las plantas reales, que ponen entre 59 y 86. El 1&nbsp;% de los ocho desiertos son 164.000&nbsp;km², un tercio de España, y 8,2&nbsp;TW. El mínimo que tapa todos los huecos es el 0,94&nbsp;%.</li>
+      <li>Pérdidas del 3&nbsp;% cada 1.000&nbsp;km, entre el 1,6 y el 3,5 que dan las fuentes, y del 1,5&nbsp;% en las estaciones. El km de mar cuenta doble y hay un 10&nbsp;% de rodeos.</li>
+      <li>La red del 1&nbsp;% suma 1.480&nbsp;GW de cable, unas 123 líneas como la mayor del mundo, la de Changji a Guquan, de 12&nbsp;GW.</li>
+      <li>Costes para comparar, no para presupuestar: 612&nbsp;€ por kW cada 1.000&nbsp;km de línea y el doble en el mar, 109&nbsp;dólares por kWh de batería, 667 por kW de placas, 976 por kW de molino en tierra y 2.931 en el mar. No incluyen las placas propias de cada región, que son las mismas en todos los casos.</li>
+    </ul>
+    </div><div>
+    <h3>Datos y precisión</h3>
+    <ul>
+      <li>Sol: horas de insolación por medio grado (<a href="https://github.com/jedokaplan/biome4">BIOME4</a>), corregidas con 171 <a href="https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration">ciudades</a>, sobre un cielo despejado de <a href="https://github.com/pvlib/pvlib-python">pvlib</a>. En el mar, nubes de satélite <a href="https://github.com/mzelinka/assessed-cloud-fbks">ISCCP</a>. Placas fijas, inclinadas según la latitud, con temperatura y un 14&nbsp;% de pérdidas.</li>
+      <li>El perfil de los meses coincide de cerca, por franjas de latitud, con el de 256 puntos calculados aparte con reanálisis de 2015. El nivel absoluto puede desviarse alrededor de un 10&nbsp;%, y más en zonas concretas como Sichuan o el Tíbet.</li>
+      <li>Consumo eléctrico por país de 2025, o el último año publicado: <a href="https://github.com/owid/energy-data">Our World in Data y Ember</a>. Reparto por meses según 2015: <a href="https://github.com/OSeMOSYS/osemosys_global">OSeMOSYS Global</a>.</li>
+      <li>Superficie de los desiertos: <a href="https://en.wikipedia.org/wiki/List_of_deserts_by_area">Wikipedia</a>. Densidad de placas: <a href="https://emp.lbl.gov/sites/default/files/emp-files/land_requirements_for_utility-scale_pv.pdf">Bolinger y Bolinger, 2022</a>.</li>
+      <li>Cables: <a href="https://arxiv.org/pdf/2012.12365">arXiv 2012.12365</a>, <a href="https://en.wikipedia.org/wiki/HVDC">HVDC</a>, <a href="https://www.hitachienergy.com/uk-ie/en/news-and-events/customer-stories/changji-guquan-uhvdc-link">Hitachi Energy</a> y <a href="https://www.enerdata.net/publications/daily-energy-news/state-grid-commissions-new-1100-kv-power-transmission-line-china.html">Enerdata</a>. Baterías: <a href="https://about.bnef.com/insights/commodities/energy-storage-costs-2026/">BloombergNEF, 2026</a>.</li>
+      <li>Placas: <a href="https://www.pv-tech.org/solar-pv-lcoe-ticks-marginally-upwards-2025-irena/">IRENA, en PV Tech</a>. Molinos: IRENA, <a href="https://greentechlead.com/wind/onshore-wind-power-costs-drop-59-since-2010-as-global-capacity-reaches-1200-gw-in-2025-irena-54055">en tierra</a> y <a href="https://greentechlead.com/wind/offshore-wind-costs-drop-48-since-2010-as-global-capacity-reaches-91-4-gw-in-2025-irena-54061">en el mar</a>. Viento hora a hora de 2015: <a href="https://github.com/OSeMOSYS/osemosys_global">OSeMOSYS Global</a>.</li>
+    </ul>
+    </div></div>
+    <h3>Código y datos</h3>
+    <p>La aplicación, los datos que dibuja y el modelo que los calcula están en <a href="https://github.com/danribes/mapa-isoenergias">GitHub</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<noscript><p class="banda">Este mapa se dibuja con JavaScript. Actívalo en el navegador para verlo.</p></noscript>
+<div id="nota" role="status"></div>
+<div id="aviso" role="status"></div>
+
+<!-- Isotipo: manchas de energía con sus líneas, como en el mapa -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="isotipo" viewBox="0 0 512 512"><g stroke="#17153b" stroke-width="16" stroke-linejoin="round"><path d="M514 256C508 298 459 337 427 368C395 398 363 423 322 438C281 453 226 467 183 458C140 448 94 415 65 381C36 347 11 298 10 256C8 214 28 156 59 127C89 98 149 89 193 81C236 72 275 71 320 78C366 84 435 88 468 118C500 147 521 214 514 256Z" fill="#ffde78"/><path d="M434 262C428 291 396 315 374 336C353 356 334 377 307 388C280 398 242 406 212 399C183 393 152 371 131 348C110 325 89 291 89 262C89 233 108 195 130 176C152 157 192 156 221 150C251 143 275 134 307 137C339 139 392 143 413 163C434 184 441 233 434 262Z" fill="#f7ab10"/><path d="M364 266C361 282 346 296 335 307C324 319 313 331 297 337C282 342 261 345 245 342C228 338 209 328 197 315C185 302 174 282 175 266C176 250 190 231 202 220C215 210 233 208 249 203C265 199 281 191 299 192C316 193 345 199 355 211C366 224 368 250 364 266Z" fill="#e58400"/></g><circle cx="272" cy="266" r="40" fill="#2b3be0" stroke="#fff" stroke-width="10"/><circle cx="272" cy="266" r="15" fill="#ffc82e"/></symbol></svg>
+</body>
+</html>

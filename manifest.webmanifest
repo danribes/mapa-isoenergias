@@ -1,0 +1,23 @@
+{
+  "id": "/mapa-isoenergias/",
+  "name": "Mapa de isoenergías",
+  "short_name": "Isoenergías",
+  "description": "Dónde sobra sol y viento cada mes, y hasta dónde habría que llevarlo.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffc82e",
+  "categories": ["education", "weather"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "iconos/icono-recortable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
