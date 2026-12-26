@@ -503,6 +503,13 @@ legend {
   text-anchor: middle;
 }
 
+#mapa .guia {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
 .isolineas path {
   fill: none;
   stroke: var(--tinta);
