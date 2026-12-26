@@ -149,9 +149,25 @@
   <div class="cuadro">
     <div class="cuadro-cabeza">
       <div><h2 id="tablaTitulo"></h2><p id="tablaTexto"></p></div>
-      <div class="botones"><button type="button" id="copia">Copiar la tabla</button><button type="button" id="descarga">Descargar CSV</button></div>
+      <div class="botones"><button type="button" data-copia="envios">Copiar la tabla</button><button type="button" data-descarga="envios">Descargar CSV</button></div>
     </div>
     <div class="desplaza" tabindex="0" role="region" aria-labelledby="tablaTitulo"><table id="tabla"></table></div>
+  </div>
+
+  <div class="cuadro">
+    <div class="cuadro-cabeza">
+      <div><h2 id="puntosTitulo">Plantas y puntos de consumo</h2><p id="puntosTexto"></p></div>
+      <div class="botones"><button type="button" data-copia="puntos">Copiar la tabla</button><button type="button" data-descarga="puntos">Descargar CSV</button></div>
+    </div>
+    <div class="desplaza" tabindex="0" role="region" aria-labelledby="puntosTitulo"><table id="tablaPuntos" class="ficha"></table></div>
+  </div>
+
+  <div class="cuadro">
+    <div class="cuadro-cabeza">
+      <div><h2 id="lineasTitulo">Líneas de transporte</h2><p id="lineasTexto"></p></div>
+      <div class="botones"><button type="button" data-copia="lineas">Copiar la tabla</button><button type="button" data-descarga="lineas">Descargar CSV</button></div>
+    </div>
+    <div class="desplaza" tabindex="0" role="region" aria-labelledby="lineasTitulo"><table id="tablaLineas" class="ficha"></table></div>
   </div>
 </section>
 
@@ -249,6 +265,7 @@
       <li>50&nbsp;MW de placas por km², algo menos apretadas que en las plantas reales, que ponen entre 59 y 86. El 1&nbsp;% de los ocho desiertos son 164.000&nbsp;km², un tercio de España, y 8,2&nbsp;TW. El mínimo que tapa todos los huecos es el 0,94&nbsp;%.</li>
       <li>Pérdidas del 3&nbsp;% cada 1.000&nbsp;km, entre el 1,6 y el 3,5 que dan las fuentes, y del 1,5&nbsp;% en las estaciones. El km de mar cuenta doble y hay un 10&nbsp;% de rodeos.</li>
       <li>La red del 1&nbsp;% suma 1.480&nbsp;GW de cable, unas 123 líneas como la mayor del mundo, la de Changji a Guquan, de 12&nbsp;GW.</li>
+      <li>Las tablas de infraestructura suponen corriente continua en todas las líneas. El tramo de tierra se cuenta en líneas aéreas de 12&nbsp;GW y ±1.100&nbsp;kV, como la de Changji a Guquan, y el del mar en cables de 2&nbsp;GW y ±525&nbsp;kV, como los que <a href="https://www.tennet.eu/about-tennet/innovations/2gw-program">TenneT prepara en el mar del Norte</a>. Menos de 100&nbsp;km de mar no se distinguen en el trazado y cuentan como tierra.</li>
       <li>Costes para comparar, no para presupuestar: 612&nbsp;€ por kW cada 1.000&nbsp;km de línea y el doble en el mar, 109&nbsp;dólares por kWh de batería, 667 por kW de placas, 976 por kW de molino en tierra y 2.931 en el mar. No incluyen las placas propias de cada región, que son las mismas en todos los casos.</li>
     </ul>
     </div><div>

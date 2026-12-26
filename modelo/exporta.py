@@ -27,7 +27,7 @@ from comun import (
     escribe,
     escribe_filas,
 )
-from sistema import CONSUMO, HUECO, LUGARES, SOL_MES
+from sistema import CONSUMO, HUECO, LUGARES, PLACAS_PROPIAS, SOL_MES
 from sol import LAT, LON, distancia
 
 UNIDAD = 0.03  # kWh al día: lo que vale cada escalón de campo.json
@@ -83,6 +83,7 @@ def baterias():
             lineas=round(r.lineas),
             inversion=[redondea(c) for c in costes],
             cubierto=[redondea(c) for c in r.cubierto],
+            placas=enteros(r.por_desierto),
         )
 
 
@@ -96,6 +97,7 @@ def semana(s, nombre):
         inversion=redondea(r.coste_cable + r.coste_placas + r.coste_molinos + r.coste_baterias),
         cubierto=[redondea(c) for c in r.cubierto],
         molinos=enteros(r.molinos),
+        placas=enteros(r.por_desierto),
     )
 
 
@@ -126,6 +128,7 @@ def base(campos):
                 lon=lon,
                 consumo=enteros(CONSUMO[i]),  # GW medios
                 hueco=np.round(HUECO[i], 2).tolist(),
+                placas=round(PLACAS_PROPIAS[i]),  # GW en casa
             )
             for i, ((clave, (nombre, _)), (lat, lon)) in enumerate(
                 zip(REGIONES.items(), lugares_regiones)
@@ -138,8 +141,9 @@ def base(campos):
                 lat=lat,
                 lon=lon,
                 rendimiento=enteros(100 * viento["mes"][i]),  # %
+                lugar=lugar,
             )
-            for i, (clave, (nombre, lat, lon, _, _)) in enumerate(ZONAS.items())
+            for i, (clave, (nombre, lat, lon, lugar, _)) in enumerate(ZONAS.items())
         ],
         altasBajas=[altas_y_bajas(c) for c in campos],
         # de cada desierto y zona de viento a cada región

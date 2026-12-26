@@ -982,6 +982,55 @@ fieldset p + p,
   border-top: 2px solid var(--tinta);
 }
 
+/* Tablas de infraestructura: puntos y líneas */
+
+.ficha {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ficha :is(th, td) {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--linea);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha th {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ficha thead th {
+  vertical-align: bottom;
+}
+
+.ficha :is(th:first-child, thead th:nth-child(2), .texto) {
+  text-align: start;
+}
+
+.ficha th:first-child {
+  position: sticky;
+  left: 0;
+  width: 26%;
+  min-width: 130px;
+  padding-left: 0;
+  background: var(--fondo);
+}
+
+.ficha small {
+  display: block;
+  font-size: 13px;
+  color: var(--tinta2);
+}
+
+.ficha .suma > * {
+  border-top: 2px solid var(--tinta);
+  font-weight: 700;
+}
+
 /* ---------- Conclusiones, suelo y método ---------- */
 
 .banda {
@@ -1477,6 +1526,14 @@ fieldset p + p,
   #tabla.semana,
   #tabla.horas {
     --nombre: 170px;
+  }
+
+  .ficha {
+    min-width: 640px;
+  }
+
+  .ficha th:first-child {
+    width: 130px;
   }
 
   .barras-cabeza,

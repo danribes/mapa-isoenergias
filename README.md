@@ -13,6 +13,7 @@ Un mapa del tiempo, pero de energía. Cada línea une los lugares donde un kilov
 * **Por meses.** Ver qué región se queda corta cada mes y quién la cubre. Se eligen los desiertos, la parte que se llena de placas y si hay viento.
 * **Por horas.** Mover la hora del día, con la noche avanzando, y comparar cuánto cable hace falta con más o menos baterías.
 * **Una semana real.** Ver el sol, el viento y el consumo de una semana de cada mes de 2015, en tramos de tres horas.
+* **Infraestructura.** Debajo del mapa, una tabla dice qué hay en cada punto (planta solar, parque eólico o región de consumo) y su potencia, y otra el tipo de cada línea y su capacidad máxima.
 * **Compartir.** La dirección de la página lleva siempre a lo que se está viendo. Por ejemplo, [enero solo con sol](https://danribes.github.io/mapa-isoenergias/?mes=1&viento=no) o [la 1:00 de diciembre sin baterías](https://danribes.github.io/mapa-isoenergias/?vista=horas).
 * **Descargar.** Cada tabla se copia o se baja en CSV, lista para una hoja de cálculo en español.
 * **Instalar.** Se puede instalar en el ordenador o en el móvil, y funciona sin conexión después de la primera visita.

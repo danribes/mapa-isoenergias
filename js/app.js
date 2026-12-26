@@ -34,6 +34,7 @@ import {
 import { pintaRed, puntos, trazos } from './red.js';
 import { pintaNumeros } from './rotulos.js';
 import { pintaControles, pintaOrigen, pintaPanel, preparaControles } from './panel.js';
+import { hojaLineas, hojaPuntos, pintaInfra } from './infra.js';
 import { filasParaHoja, nombreArchivo, pintaTabla } from './tabla.js';
 import { $, num, quieto } from './util.js';
 import { ajustaMarco, ampliando, escuchaZoom } from './zoom.js';
@@ -52,6 +53,7 @@ function pintaTodo() {
 
   pintaPanel();
   pintaControles(pintaTabla());
+  pintaInfra();
   if (lienzo) {
     pintaRed();
     const cuando = `${base.meses[estado.mes]}${porHoras() ? `, ${momento()}` : ''}`;
@@ -307,9 +309,15 @@ async function comparte() {
 // Números con coma decimal, como los espera una hoja de cálculo en español.
 const comoTexto = (x) => (typeof x === 'number' ? String(+x.toFixed(2)).replace('.', ',') : x);
 
-async function copiaTabla() {
-  const texto = filasParaHoja()
-    .map((fila) => fila.map(comoTexto).join('\t'))
+const HOJAS = {
+  envios: () => ({ nombre: nombreArchivo(), filas: filasParaHoja() }),
+  puntos: hojaPuntos,
+  lineas: hojaLineas,
+};
+
+async function copiaTabla(cual) {
+  const texto = HOJAS[cual]()
+    .filas.map((fila) => fila.map(comoTexto).join('\t'))
     .join('\n');
   try {
     await navigator.clipboard.writeText(texto);
@@ -319,17 +327,16 @@ async function copiaTabla() {
   }
 }
 
-function descargaTabla() {
-  const texto = filasParaHoja()
-    .map((fila) => fila.map(comoTexto).join(';'))
-    .join('\r\n');
+function descargaTabla(cual) {
+  const { nombre, filas } = HOJAS[cual]();
+  const texto = filas.map((fila) => fila.map(comoTexto).join(';')).join('\r\n');
   // La marca inicial hace que Excel lea bien los acentos.
   const url = URL.createObjectURL(
     new Blob([`\ufeff${texto}\r\n`], { type: 'text/csv;charset=utf-8' }),
   );
   const a = document.createElement('a');
   a.href = url;
-  a.download = nombreArchivo();
+  a.download = nombre;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -454,8 +461,8 @@ function escucha() {
     marcaRuta(f.dataset.ruta);
     if (estado.ruta) alMapa();
   });
-  $('copia').addEventListener('click', copiaTabla);
-  $('descarga').addEventListener('click', descargaTabla);
+  alPulsar('seccion-mapa', '[data-copia]', (b) => copiaTabla(b.dataset.copia));
+  alPulsar('seccion-mapa', '[data-descarga]', (b) => descargaTabla(b.dataset.descarga));
   $('comparte').addEventListener('click', comparte);
   $('instala').addEventListener('click', async () => {
     instalador.prompt();

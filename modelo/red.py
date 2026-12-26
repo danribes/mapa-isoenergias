@@ -341,6 +341,7 @@ def resumen(s, x):
         horas=x.bateria.sum() / s.medio,  # horas de consumo mundial en baterías
         placas=x.placas.sum() / 1000,  # TW
         cubierto=100 * x.placas / (SUPERFICIE * DENSIDAD / 1000),  # % de cada desierto
+        por_desierto=x.placas,  # GW
         molinos=x.molinos,  # GW
         coste_cable=(x.cable * coste_km).sum() / 1e6 * COSTE_CABLE,
         coste_placas=x.placas.sum() / 1000 * COSTE_PLACA,
