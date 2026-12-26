@@ -458,14 +458,14 @@ legend {
 }
 
 #marco {
-  overflow-x: auto;
+  overflow: auto;
 }
 
 #mapa {
   display: block;
-  width: 100%;
-  min-width: 760px;
-  touch-action: pan-x pan-y pinch-zoom;
+  width: calc(100% * var(--zoom, 1));
+  min-width: calc(760px * var(--zoom, 1));
+  touch-action: pan-x pan-y; /* el pellizco lo lleva zoom.js */
   transition: opacity 0.2s;
 }
 

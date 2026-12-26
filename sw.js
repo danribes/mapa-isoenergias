@@ -3,7 +3,7 @@
 // Con conexión siempre manda la red, así que los cambios se ven al recargar la página.
 // Si se añade o se quita algún archivo, hay que ponerlo en la lista y cambiar el número de la copia.
 
-const COPIA = 'isoenergias-1';
+const COPIA = 'isoenergias-2';
 const ESPERA = 4000; // milisegundos antes de tirar de la copia si la red no contesta
 
 const PARTES = ['0_25', '0_5', '0_75', '1', '1_5', '2', '3'];
@@ -15,7 +15,7 @@ const ARCHIVOS = [
   'fonts/archivo.woff2',
   'iconos/icono.svg',
   'iconos/icono-192.png',
-  ...['app', 'campo', 'datos', 'estado', 'panel', 'red', 'rotulos', 'tabla', 'util'].map(
+  ...['app', 'campo', 'datos', 'estado', 'panel', 'red', 'rotulos', 'tabla', 'util', 'zoom'].map(
     (modulo) => `js/${modulo}.js`,
   ),
   ...['array', 'geo', 'contour'].map((parte) => `js/vendor/d3-${parte}.min.js`),

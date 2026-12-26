@@ -36,6 +36,7 @@ import { pintaNumeros } from './rotulos.js';
 import { pintaControles, pintaOrigen, pintaPanel, preparaControles } from './panel.js';
 import { filasParaHoja, nombreArchivo, pintaTabla } from './tabla.js';
 import { $, num, quieto } from './util.js';
+import { ajustaMarco, ampliando, escuchaZoom } from './zoom.js';
 
 const svg = $('mapa');
 
@@ -78,6 +79,7 @@ function centraMes() {
 function dibuja() {
   if (!svg.clientWidth) return; // el mapa no está a la vista
   preparaLienzo();
+  ajustaMarco();
   pintaCampo();
   pintaTodo();
   centraMes();
@@ -481,9 +483,18 @@ function escucha() {
     else if (algo && estado.ruta) marcaRuta(estado.ruta);
   });
 
+  escuchaZoom({
+    empieza() {
+      reproduce(false);
+      escondeNota();
+    },
+    redibuja: dibuja,
+  });
+
   const marco = $('marco');
+  marco.addEventListener('scroll', escondeNota, { passive: true });
   new ResizeObserver(() => {
-    if (!svg.clientWidth) return;
+    if (!svg.clientWidth || ampliando()) return;
     if (!lienzo) {
       dibuja();
       // En pantallas estrechas el mapa se desplaza de lado: empieza en Europa y África.
